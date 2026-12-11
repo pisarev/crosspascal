@@ -11,12 +11,14 @@ Ready CUDA bundles cover compute capabilities `sm_75`, `sm_86`, `sm_89`, and `sm
 | PaddleOCR | PP-OCRv5 Server text detection and recognition | 2 GiB |
 | BiRefNet | Full SwinL HR800 background removal, mask, and transparent cutout | 4 GiB |
 | OmDetTurbo | CLIP text encoding and Swin-Tiny detection from editable class names | 2 GiB |
-| QwenChat and ImagePrompt | Qwen2.5-VL 3B text and image input | 5 GiB |
-| GemmaChat | Gemma 3n E4B text and image input | 5,312 MiB |
-| HuihuiGemmaChat | Huihui Gemma 3n E4B abliterated text and image input | 5,984 MiB |
-| Qwen38Q4Chat | Qwen3.8-27B UD-Q4_K_M text and image input | 3,873 MiB |
-| Qwen38BF16Chat | Qwen3.8-27B original BF16 text and image input | 3,083 MiB |
 | Gemma 2 console examples | Text generation and model lifecycle | 5,500 MiB |
+
+Full Gemma/Qwen language packages have their own contexts and native media
+components. See the [full language bundle table](FULL-LANGUAGE-MODELS.md).
+Memory depends on the selected model, CPU/CUDA storage, media geometry, context
+and live-window size. Check the selected package's requirements before
+downloading. A startup reserve does not guarantee that an arbitrary long
+request fits; the runtime still reports allocation and context failures.
 
 The CPU routes use AVX2 and FMA. Model weights, decoded data, and the operating system also need system memory and disk space. Prepare reports its checks and the remaining download size before installation. See each example's guide for its setup.
 
@@ -24,6 +26,6 @@ The CPU routes use AVX2 and FMA. Model weights, decoded data, and the operating 
 
 [BiRefNet](../examples/birefnet/README.md) uses the full SwinL model with an 800-pixel input and saves an original-size mask or transparent PNG.
 
-The [model input matrix](MODEL-MODALITIES.md) describes text and image inputs for the language architectures. The [capability matrix](CAPABILITIES.md) lists the supplied examples. The [converter guide](https://github.com/pisarev/crosspascal-convert/blob/main/INSTALL.md) describes source packs, checkpoints, and native compiler tools.
+The [model input matrix](MODEL-MODALITIES.md) describes text, image, applicable audio and common media inputs for the language architectures. The [capability matrix](CAPABILITIES.md) lists the supplied examples. The [converter guide](https://github.com/pisarev/crosspascal-convert/blob/main/INSTALL.md) describes source packs, checkpoints, and native compiler tools.
 
 Original CrossPascal code uses MIT licensing. Model files and native dependencies retain their included licenses and notices. See [license scope](LICENSE-SCOPE.md).

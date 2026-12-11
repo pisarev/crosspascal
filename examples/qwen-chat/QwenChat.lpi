@@ -53,7 +53,7 @@
       </Options>
     </Linking>
     <Other>
-      <CustomOptions Value="-dTVM_LAZY_INIT" />
+      <CustomOptions Value="-Mdelphiunicode -dTVM_LAZY_INIT" />
     </Other>
   </CompilerOptions>
 </CONFIG>

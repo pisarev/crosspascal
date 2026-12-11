@@ -1,4 +1,4 @@
-﻿{ ************************************************************************** }
+{ ************************************************************************** }
 {                                                                            }
 { CrossPascalConvert.Native                                                  }
 {                                                                            }
@@ -22,7 +22,7 @@ type
     cpSqueezeNetCUDA, cpResNetCUDA, cpPaddleDetection, cpPaddleRecognition,
     cpPaddleDetectionCUDA, cpPaddleRecognitionCUDA, cpBiRefNet, cpBiRefNetCUDA,
     cpOmDet, cpOmDetCUDA, cpQwen35GGUFCPU, cpQwen35GGUFCUDA, cpQwen35BF16CUDA,
-    cpHuihuiGemma3nCPU, cpHuihuiGemma3nCUDA);
+    cpHuihuiGemma3nCPU, cpHuihuiGemma3nCUDA, cpGemma4CPU, cpGemma4CUDA);
 
   TConversionCommand = record
     Executable: string;
@@ -40,7 +40,7 @@ const
     'ppocrv5-server-det', 'ppocrv5-server-rec', 'ppocrv5-server-det-cuda', 'ppocrv5-server-rec-cuda',
     'birefnet-hr800', 'birefnet-hr800-cuda', 'omdet-turbo-tiny16', 'omdet-turbo-tiny16-cuda',
     'qwen35-gguf-cpu', 'qwen35-gguf-cuda', 'qwen35-bf16-cuda',
-    'huihui-gemma3n-cpu', 'huihui-gemma3n-cuda');
+    'huihui-gemma3n-cpu', 'huihui-gemma3n-cuda', 'gemma4-cpu', 'gemma4-cuda');
   ProfileTitles: array[TConverterProfile] of string = (
     'Gemma 3n E4B | CPU',
     'Gemma 3n E4B | CUDA',
@@ -72,7 +72,9 @@ const
     'Qwen 3.5/3.8 dense GGUF | CUDA',
     'Qwen 3.5/3.8 original BF16 | CUDA',
     'Huihui Gemma 3n E4B abliterated | CPU',
-    'Huihui Gemma 3n E4B abliterated | CUDA');
+    'Huihui Gemma 3n E4B abliterated | CUDA',
+    'Gemma 4 E4B | CPU',
+    'Gemma 4 E4B | CUDA');
 
 function ExecutableFolder: string;
 function DefaultCUDAArchitecture: string;
@@ -81,6 +83,9 @@ function SourceProfile(const Profile: TConverterProfile): TConverterProfile;
 function NeedsProjector(const Profile: TConverterProfile): Boolean;
 function IsQwen35(const Profile: TConverterProfile): Boolean;
 function IsHuihuiGemma(const Profile: TConverterProfile): Boolean;
+function IsGemma3nGrowing(const Profile: TConverterProfile): Boolean;
+function IsGemma4(const Profile: TConverterProfile): Boolean;
+function IsQwen25(const Profile: TConverterProfile): Boolean;
 function PrepareConversion(const Root, Source, Projector, Destination, Architecture: string;
   const Profile: TConverterProfile; const Context, Chunk: Integer): TConversionCommand;
 function StartConversion(const Command: TConversionCommand; out LogFile: string): THandle;
@@ -106,7 +111,7 @@ function UsesCUDA(const Profile: TConverterProfile): Boolean;
 begin
   Result := Profile in [cpGemma3nCUDA, cpQwen2, cpGemma2CUDA..cpResNetCUDA,
     cpPaddleDetectionCUDA, cpPaddleRecognitionCUDA, cpBiRefNetCUDA, cpOmDetCUDA,
-    cpQwen35GGUFCUDA, cpQwen35BF16CUDA, cpHuihuiGemma3nCUDA];
+    cpQwen35GGUFCUDA, cpQwen35BF16CUDA, cpHuihuiGemma3nCUDA, cpGemma4CUDA];
 end;
 
 function IsQwen35(const Profile: TConverterProfile): Boolean;
@@ -117,6 +122,21 @@ end;
 function IsHuihuiGemma(const Profile: TConverterProfile): Boolean;
 begin
   Result := Profile in [cpHuihuiGemma3nCPU, cpHuihuiGemma3nCUDA];
+end;
+
+function IsGemma3nGrowing(const Profile: TConverterProfile): Boolean;
+begin
+  Result := Profile in [cpGemma3nCPU, cpGemma3nCUDA, cpHuihuiGemma3nCPU, cpHuihuiGemma3nCUDA];
+end;
+
+function IsGemma4(const Profile: TConverterProfile): Boolean;
+begin
+  Result := Profile in [cpGemma4CPU, cpGemma4CUDA];
+end;
+
+function IsQwen25(const Profile: TConverterProfile): Boolean;
+begin
+  Result := Profile in [cpQwenVL, cpQwenVLCUDA];
 end;
 
 function DefaultCUDAArchitecture: string;
@@ -166,6 +186,7 @@ begin
     cpBiRefNetCUDA: Result := cpBiRefNet;
     cpOmDetCUDA: Result := cpOmDet;
     cpQwen35GGUFCUDA: Result := cpQwen35GGUFCPU;
+    cpGemma4CUDA: Result := cpGemma4CPU;
   else
     Result := Profile;
   end;
@@ -355,6 +376,32 @@ begin
   end;
   Kind := SourceProfile(Profile);
   case Kind of
+    cpGemma4CPU:
+      begin
+        Tool := 'ConvertGemma4.exe';
+        RequireFile(IncludeTrailingPathDelimiter(InputPath) + 'config.json',
+          'The original Gemma 4 configuration');
+        RequireFile(IncludeTrailingPathDelimiter(InputPath) + 'model.safetensors',
+          'The original Gemma 4 weights');
+        Recipe := Unquoted(Projector);
+        if Recipe = '' then
+          Recipe := '-'
+        else
+          Recipe := RequireFile(ExpandFileName(Recipe), 'The source identity JSON');
+        if UsesCUDA(Profile) then
+          Target := 'cuda'
+        else
+          Target := 'cpu';
+        SetLength(Args, 13);
+        Args[0] := '--launcher';
+        Args[1] := InputPath;
+        Args[2] := Output;
+        Args[3] := Target;
+        Args[4] := Arch;
+        Args[5] := Recipe;
+        for I := 0 to High(LinkArgs) do Args[6 + I] := LinkArgs[I];
+        Args[12] := CUDA;
+      end;
     cpQwen35GGUFCPU, cpQwen35BF16CUDA:
       begin
         Tool := 'ConvertQwen35.exe';
@@ -363,8 +410,8 @@ begin
             'The original BF16 configuration')
         else
           RequireFile(InputPath, 'The original Qwen GGUF');
-        if (Context < 2) or (Context > 1048576) then
-          raise Exception.Create('Enter a Qwen context from 2 to 1048576 tokens.');
+        if (Context <> 0) and ((Context < 2) or (Context > 1048576)) then
+          raise Exception.Create('Enter 0 for the source context or a Qwen context from 2 to 1048576 tokens.');
         Recipe := RequireFile(ExpandFileName(Unquoted(Projector)), 'The Qwen source identity JSON');
         Ggml := ReadToolPath(Kit, 'GGML', 'ggml-base.dll');
         if Kind = cpQwen35GGUFCPU then RequireFile(Ggml, 'The GGUF tensor reader');
@@ -413,15 +460,20 @@ begin
           if FileExists(CUDA) then Args := Args + [CUDA];
         end
         else begin
-          Args := [RequireFile(InputPath, 'The Gemma 3n checkpoint GGUF'), VisionFile, Recipe, Output, Ggml, SentencePiece] + LinkArgs;
-          if UsesCUDA(Profile) then Args := Args + ['--cuda', CUDA, Arch];
+          if VisionFile = '-' then
+            raise Exception.Create('Select the shared image and audio projector GGUF.');
           if Context <> 0 then
-          begin
-            if (Context < 2) or ((Profile in [cpGemma3nCPU, cpHuihuiGemma3nCPU]) and ((Chunk < 2) or
-              (Chunk > Context))) then
-                raise Exception.Create('Enter a valid context and prefill size.');
-            Args := Args + ['--context', IntToStr(Context), IntToStr(Chunk)];
-          end;
+            raise Exception.Create('Gemma 3n growing conversion uses the source context (0).');
+          RequireFile(IncludeTrailingPathDelimiter(Recipe) + 'audio-source-config.json',
+            'The native audio source configuration');
+          RequireFile(IncludeTrailingPathDelimiter(Recipe) + 'vision-native-plan.json',
+            'The native vision plan');
+          if UsesCUDA(Profile) then
+            Target := 'cuda'
+          else
+            Target := 'cpu';
+          Args := ['--launcher-growing', RequireFile(InputPath, 'The Gemma 3n checkpoint GGUF'),
+            VisionFile, Recipe, Output, Ggml, SentencePiece, Target, Arch] + LinkArgs + [CUDA];
         end;
       end;
     cpGemma2, cpQwen2:
@@ -442,12 +494,28 @@ begin
       end;
     cpQwenVL:
       begin
-        Tool := 'ConvertQwenVLProfile.exe';
+        Tool := 'ConvertQwen25.exe';
         RequireFile(IncludeTrailingPathDelimiter(InputPath) + 'config.json', 'The checkpoint configuration');
-        Recipe := ReadToolPath(Kit, 'QWEN_VL_PROFILE', 'profiles\qwen-vl');
-        RequireFile(IncludeTrailingPathDelimiter(Recipe) + 'model.json', 'The Qwen2.5-VL recipe');
-        Args := [InputPath, Recipe, Output] + LinkArgs;
-        if UsesCUDA(Profile) then Args := Args + ['--cuda', CUDA, Arch];
+        RequireFile(IncludeTrailingPathDelimiter(InputPath) + 'tokenizer.json', 'The checkpoint tokenizer');
+        RequireFile(IncludeTrailingPathDelimiter(InputPath) + 'preprocessor_config.json',
+          'The checkpoint image processor');
+        Recipe := RequireFile(ExpandFileName(Unquoted(Projector)), 'The Qwen source identity JSON');
+        if Context < 0 then
+          raise Exception.Create('Enter 0 for the source context or a positive context limit.');
+        if UsesCUDA(Profile) then
+          Target := 'cuda'
+        else
+          Target := 'cpu';
+        SetLength(Args, 14);
+        Args[0] := '--launcher';
+        Args[1] := InputPath;
+        Args[2] := Output;
+        Args[3] := Recipe;
+        Args[4] := IntToStr(Context);
+        Args[5] := Target;
+        Args[6] := Arch;
+        for I := 0 to High(LinkArgs) do Args[7 + I] := LinkArgs[I];
+        Args[13] := CUDA;
       end;
     cpOmDet:
       begin

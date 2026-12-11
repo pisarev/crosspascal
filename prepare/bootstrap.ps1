@@ -27,7 +27,12 @@ if (-not $token) { $token = $env:GITHUB_TOKEN }
 $askedForToken = $false
 
 function Get-PrepareHash([string]$Path) {
-    (Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash.ToLowerInvariant()
+    $stream = [IO.File]::OpenRead($Path)
+    try {
+        $hash = [Security.Cryptography.SHA256]::Create()
+        try { ([BitConverter]::ToString($hash.ComputeHash($stream))).Replace('-', '').ToLowerInvariant() }
+        finally { $hash.Dispose() }
+    } finally { $stream.Dispose() }
 }
 
 function Write-PrepareJson([string]$Path, $Value) {
@@ -339,8 +344,15 @@ function Expand-PrepareSevenZip([string]$Tool, [string]$Archive, [string]$Destin
     $listing = Invoke-PrepareArchiveTool $Tool @('l', '-slt', $Archive)
     $sections = $listing -split '(?m)^----------\r?$', 2
     if ($sections.Count -ne 2) { throw 'Could not verify model archive paths.' }
+    $seen = [Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
     foreach ($line in ($sections[1] -split '\r?\n')) {
-        if ($line.StartsWith('Path = ')) { [void](Get-PreparePath $Destination $line.Substring(7)) }
+        if ($line.StartsWith('Path = ')) {
+            $target = Get-PreparePath $Destination $line.Substring(7)
+            if (-not $seen.Add($target)) { throw 'Repeated model archive member.' }
+            if (Test-Path -LiteralPath $target -PathType Leaf) {
+                throw 'A model archive would replace an extracted file.'
+            }
+        }
         if ($line.StartsWith('Symbolic Link = ') -or $line.StartsWith('Hard Link = ')) {
             throw 'Archive links are not supported.'
         }
@@ -431,6 +443,38 @@ function Assert-PreparePackages($Document) {
     }
 }
 
+
+function Get-PrepareArchives([string[]]$Paths) {
+    $archives = [Collections.Generic.List[string]]::new()
+    $groups = [Collections.Generic.Dictionary[string,object]]::new([StringComparer]::OrdinalIgnoreCase)
+    foreach ($path in $Paths) {
+        $extension = [IO.Path]::GetExtension($path)
+        if ($extension -ieq '.zip' -or $extension -ieq '.7z') {
+            $archives.Add($path)
+            continue
+        }
+        $match = [regex]::Match($path, '(?i)^(.*\.7z)\.(\d{3})$')
+        if (-not $match.Success) { throw 'Unsupported model archive file.' }
+        $base = $match.Groups[1].Value
+        $number = [int]$match.Groups[2].Value
+        if ($number -lt 1) { throw 'Archive volumes must start at 001.' }
+        if (-not $groups.ContainsKey($base)) { $groups.Add($base, @{}) }
+        if ($groups[$base].ContainsKey($number)) { throw 'Repeated model archive volume.' }
+        $groups[$base].Add($number, $path)
+    }
+    foreach ($base in ($groups.Keys | Sort-Object)) {
+        $parts = $groups[$base]
+        for ($number = 1; $number -le $parts.Count; $number++) {
+            if (-not $parts.ContainsKey($number)) {
+                throw 'All archive volumes must be consecutive starting at 001.'
+            }
+        }
+        $archives.Add([string]$parts[1])
+    }
+    if ($archives.Count -eq 0) { throw 'No model archive group was supplied.' }
+    $archives.ToArray()
+}
+
 function Get-Package($Package, $Assets, [string]$SevenZip) {
     Assert-PreparePackage $Package $Assets
     $destination = Get-PreparePath $InstallRoot $Package.directory
@@ -504,13 +548,15 @@ function Get-Package($Package, $Assets, [string]$SevenZip) {
         }
     } elseif ($Package.format -eq 'file') {
         Copy-Item -LiteralPath $paths[0] -Destination (Get-PreparePath $workspace (Split-Path -Leaf $paths[0]))
-    } elseif ([IO.Path]::GetExtension($paths[0]) -ieq '.zip') {
-        foreach ($archive in $paths) {
-            if ([IO.Path]::GetExtension($archive) -ine '.zip') { throw 'A ZIP package can contain only ZIP archives.' }
-            Expand-PrepareZip $archive $workspace
-        }
     } else {
-        Expand-PrepareSevenZip $SevenZip $paths[0] $workspace
+        foreach ($archive in @(Get-PrepareArchives $paths)) {
+            if ([IO.Path]::GetExtension($archive) -ieq '.zip') {
+                Expand-PrepareZip $archive $workspace
+            } else {
+                if (-not $SevenZip) { throw 'The verified 7-Zip helper is required for this package.' }
+                Expand-PrepareSevenZip $SevenZip $archive $workspace
+            }
+        }
     }
     $source = $workspace
     if ($Package.archive_root) { $source = Get-PreparePath $workspace $Package.archive_root }
@@ -639,7 +685,7 @@ namespace CrossPascal {
 }
 
 function Select-ExampleDevice($Row, $Document, $CudaDevice, [switch]$SkipUnavailable) {
-    $plan = @{row = $Row; packages = [ordered]@{}; device = ''; arch = ''; message = ''}
+    $plan = @{row = $Row; packages = [ordered]@{}; device = 'CPU'; arch = ''; message = ''}
     foreach ($key in $Row.packages) { $plan.packages[$key] = $key }
     $cpuSupported = $true
     if ($Row.PSObject.Properties['cpu_supported']) {
@@ -725,6 +771,7 @@ function Get-PrepareSpace($Plan, $Document) {
     $needed = 0L
     $extract = 0L
     $split = $false
+    $countedAssets = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
     $sdkPackage = $Document.packages.PSObject.Properties[$Plan.packages['sdk']].Value
     $sdk = Get-PreparePath $InstallRoot $sdkPackage.directory
     foreach ($key in $Plan.packages.Values) {
@@ -735,7 +782,9 @@ function Get-PrepareSpace($Plan, $Document) {
             $extract += [long]$pkg.extracted_bytes
             foreach ($name in $pkg.assets) {
                 $asset = $Document.assets.PSObject.Properties[$name].Value
-                if (-not $asset.path -and -not (Test-Path -LiteralPath (Get-PreparePath $Cache $asset.name))) {
+                if (-not $asset.path -and
+                    -not (Test-Path -LiteralPath (Get-PreparePath $Cache $asset.name)) -and
+                    $countedAssets.Add([string]$name)) {
                     $needed += [long]$asset.bytes
                 }
             }
@@ -753,7 +802,14 @@ function Get-PrepareSpace($Plan, $Document) {
             }
         }
         if ($missingOverlay) { $extract += [long]$pkg.extracted_bytes }
-        if ($pkg.assets[0].EndsWith('.001')) { $split = $true }
+        if (-not $installed -and [string]$pkg.format -cnotin @('file', 'files')) {
+            $archiveNames = @($pkg.assets | ForEach-Object {
+                [string]$Document.assets.PSObject.Properties[$_].Value.name
+            })
+            foreach ($archive in @(Get-PrepareArchives $archiveNames)) {
+                if ([IO.Path]::GetExtension($archive) -ine '.zip') { $split = $true }
+            }
+        }
     }
     [pscustomobject]@{ download_bytes = $needed; additional_bytes = $extract; split = $split }
 }
@@ -928,9 +984,17 @@ try {
         $results = @($plans | ForEach-Object { Install-Example $_ $document })
         if ($bootstrap.local_preview) {
             $sdk = Get-PreparePath $InstallRoot $document.packages.sdk.directory
-            $locationFile = Get-PreparePath $sdk 'crosspascal/prepare/prepare-location.json'
-            Write-PrepareJson "$locationFile.partial" @{manifest = $Manifest; install_root = $InstallRoot; cache = $Cache}
-            Move-Item -LiteralPath "$locationFile.partial" -Destination $locationFile -Force
+            foreach ($repository in @('crosspascal', 'crosspascal-opencv', 'crosspascal-leptonica')) {
+                $prepareFolder = Get-PreparePath $sdk "$repository/prepare"
+                if (Test-Path -LiteralPath $prepareFolder -PathType Container) {
+                    if ((Get-Item -LiteralPath $prepareFolder -Force).Attributes -band [IO.FileAttributes]::ReparsePoint) {
+                        throw 'The SDK preparation directory must not be a link.'
+                    }
+                    $locationFile = Join-Path $prepareFolder 'prepare-location.json'
+                    Write-PrepareJson "$locationFile.partial" @{manifest = $Manifest; install_root = $InstallRoot; cache = $Cache}
+                    Move-Item -LiteralPath "$locationFile.partial" -Destination $locationFile -Force
+                }
+            }
         }
         Write-PrepareJson (Join-Path $InstallRoot 'prepare-result.json') @{release = $Release; examples = $results}
     } finally { $lock.Dispose() }

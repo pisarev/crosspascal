@@ -18,4 +18,8 @@ Continue MarkerLite from basic image processing toward a single application for 
 
 Evaluate additional Qwen and Gemma profiles, larger context settings, and other precision options. Keep GPU architecture configurable for each build. Explore TensorFlow Lite, cuDNN, and medical imaging applications as separate work.
 
-Qwen2 dense-text and Gemma 3n GGUF text conversion now derive supported layouts from architecture metadata. Gemma 3n CPU and CUDA image adapters include preprocessing, projected embeddings and bounded image-dependent reference checks. A separate architecture-derived Qwen2.5-VL CPU and CUDA adapter is implemented, and Qwen3.8 bundles can include the original vision encoder; the dense Qwen2 route remains text-only. Broader image evaluation, additional projector layouts, audio and video remain future work. See the [implemented input profiles](MODEL-MODALITIES.md). A text demo or a model family name does not establish image support.
+The full native TVM profiles cover Gemma 3n E4B stock and Huihui, Gemma 4 E4B, Qwen2.5-VL and Qwen3.8. Their applicable inputs include text and images, with native audio in the Gemma packages. Shared SDK adapters provide PDF, video and live source inputs. See the [full bundle guide](FULL-LANGUAGE-MODELS.md) and [implemented input profiles](MODEL-MODALITIES.md) for the model-specific components, contexts and resource scope.
+
+The earlier Qwen2 dense-text and fixed-profile conversion routes keep their own declared inputs and limits. They are separate from the full native bundles. Shared media adapters do not add a native audio encoder to Qwen or turn a text-only profile into a vision model.
+
+Further work includes broader checkpoint and projector coverage and validation of more context sizes and GPU targets. Declared context capacities and compiled targets do not establish physical acceptance of every package, request size or device.

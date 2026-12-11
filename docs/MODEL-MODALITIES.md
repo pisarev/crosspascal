@@ -1,29 +1,64 @@
-# Text and image input
+# Language model inputs
 
-A family name alone does not establish image support. The converted bundle needs the matching architecture, tokenizer and vision weights.
+Select a converted bundle containing its matching architecture, tokenizer and
+media components. A family name or an image filename alone does not establish
+multimodal support.
 
-| Architecture | Implemented input | Examples |
-| --- | --- | --- |
-| Dense Qwen2/Qwen2.5, including Instruct and Coder | Text on CUDA | QwenChat and console examples |
-| Gemma 2 | Text on CPU or CUDA | GemmaChat and console examples |
-| Gemma 3n text bundle | Text on CPU or CUDA | GemmaChat and console examples |
-| Gemma 3n CPU or CUDA with a converted gemma3nv projector | Text and images | Both chat forms and all generation console examples |
-| Qwen2.5-VL | Text and images on CPU or CUDA | Both chat forms and all generation console examples |
-| Dense Qwen3.5/3.8 | Text on CPU or CUDA; text and images when the bundle includes the original vision encoder. Original BF16 requires CUDA | Both chat forms and all generation console examples |
-| Other vision architectures | No implicit compatibility claim | Unsupported inputs are explicitly rejected |
+| Supplied full bundle | Native inputs | Context capacity |
+| --- | --- | ---: |
+| Gemma 3n E4B stock and Huihui, CPU/CUDA | Text, images, audio | 32,768 |
+| Gemma 4 E4B, CPU/CUDA | Text, images, audio | 131,072 |
+| Qwen2.5-VL 3B, CPU/CUDA | Text, images | 128,000 |
+| Qwen3.8-27B Q4, CPU/CUDA | Text, images | 262,144 |
+| Qwen3.8-27B BF16, CUDA | Text, images | 262,144 |
 
-Both chat forms have Attach image, a thumbnail and Remove image. A text-only bundle displays an explanation and blocks the image request before inference. Remove the image or select a compatible image bundle. No external captioning, OCR substitution or silent omission is used.
+The Q4 CPU route remains experimental. Dense Qwen2/Qwen2.5 and Gemma 2 legacy
+text profiles remain text-only. Their older converted contexts and adapters
+are separate from the full bundles above.
 
-In the converter, select a Gemma 3n CPU or CUDA profile, including Huihui, with the original GGUF and its matching gemma3nv projector GGUF. The resulting bundle contains vision.json, an encoder DLL, parameters and artifact hashes. The architecture comes from the source GGUF, not a graphics-card name. Original model terms and access conditions still apply.
+The full Gemma 3n profiles contain a native vision plan and audio components.
+Their image path preserves the source aspect ratio and uses the selected
+bundle's encoder contract. A historical fixed 768-pixel image add-on is a
+different profile; its dimensions are not a universal limit on these bundles.
+Qwen2.5-VL and Qwen3.8 use their original vision weights and source-geometry
+metadata. Image and audio tokens share the context with text and the answer.
 
-The verified image profile resizes RGB input to 768 by 768 with bilinear interpolation and produces 256 image tokens. These tokens, the question and the answer share the converted context. TVM executes vision encoding and text decoding; the Pascal application uses OpenCV to decode image files. Audio and video input are not implemented.
+## Files and ordered inputs
 
-Qwen2.5-VL has a separate checkpoint-folder conversion section. Its default 224-pixel profile preserves image aspect ratio, pads the image and contributes 64 image tokens. It uses the original vision weights and multimodal rotary positions. It is not the dense Qwen2.5 text adapter with an image filename added.
+Both [chat projects](../examples/language-shared/README.md) accept an ordered
+attachment list. Select **Image**, **Audio** or **Video**, then **Attach...**.
+Use **Up**, **Down** and **Remove** to edit the list. The loaded bundle's
+capability line identifies its native inputs. Unsupported media is rejected
+explicitly; it is not silently omitted or transcribed by another model.
 
-Qwen3.8 image bundles add the original BF16 vision tensors from the source repository. Images are letterboxed to 512 by 512 with bicubic interpolation, and image tokens use multimodal rotary positions. The ready bundles share a 4,096-token context between prompt, image tokens and answer.
+The [LanguageRun CLI](../examples/language-run/README.md) accepts repeated
+`--image` arguments or a complete ordered input through `--input`. The
+structured input preserves source IDs, original coordinates and timestamps.
+The [small Pascal examples](../examples/language-models/README.md) focus on
+lifecycle, generation and optional images; the common API also accepts the
+complete structured input.
 
-New CPU image profiles use block prefill before token-by-token decoding. A previously encoded, unchanged image can reuse its features while the model stays loaded. Exact timings depend on the model, processor, available memory and storage. Numerical and bounded semantic checks do not establish accuracy for every image or checkpoint.
+## Documents, video and live sources
 
-The [console examples](../examples/language-models/README.md) show how to check SupportsImages before submitting an image. [Gemma conversion](https://github.com/pisarev/crosspascal-convert/blob/main/docs/GEMMA3N.md), [Qwen2.5-VL conversion](https://github.com/pisarev/crosspascal-convert/blob/main/docs/QWEN2.5-VL.md) and [Qwen3.8 conversion](https://github.com/pisarev/crosspascal-convert/blob/main/docs/QWEN35.md) describe setup and manual steps. LoadUnload is a lifecycle example and does not perform inference; all generation examples accept an image when the selected bundle supports it.
+PDF processing combines extracted text and rendered page images through the
+document source API. Use the CLI's `pdf` command for the supplied PDF workflow;
+the chat attachment selector does not provide a PDF item.
 
-In the unpacked SDK, the same guides are in `crosspascal-convert/docs/`.
+The video adapters decode the selected stream and retain frame order, source
+positions and timestamps. Audio requires a model with its own audio encoder.
+For a visual-only model such as Qwen, select the video route explicitly;
+choosing Qwen does not add native audio capability.
+
+For live input, the chat window provides **Recording journal**, **RTSP stream**,
+**Camera or microphone** and **Desktop video**. Choose **Audio**, **Video** or
+**Video + audio** according to the model and source. **Finish** ends an owned
+recording and drains its queue. **Stop** requests cancellation and leaves an
+unaccepted window available for recovery. The CLI exposes the same source
+routes and durable journal/history controls.
+
+A complete decode, source EOF, accepted window and whole-source model analysis
+are different facts. Read the result's coverage and completion fields. A
+short answer by itself does not establish analysis of a whole document or
+recording. See the [full bundle guide](FULL-LANGUAGE-MODELS.md) for context and
+output budgets and the [CLI guide](../examples/language-run/README.md) for the
+concrete commands.

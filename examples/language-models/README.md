@@ -89,7 +89,7 @@ memory; `0` cannot make a fixed-size cache infinite.
 
 The API dispatches by the converted bundle architecture, not by a list of
 model sizes or GPU names. Qwen2 dense text bundles, experimental Gemma 2 CPU,
-Qwen2.5-VL, Gemma 3n and Qwen3.5/3.8 CPU/CUDA bundles use the same lifecycle.
+Qwen2.5-VL, Gemma 3n, Gemma 4 and Qwen3.5/3.8 CPU/CUDA bundles use the same lifecycle.
 
 `SupportsImages` describes the actual bundle and runtime. It is not a promise
 based on a family name. The dense Qwen2.5 models are text models; adding an
@@ -97,16 +97,16 @@ image filename cannot make them see. A multimodal family member needs its own
 vision weights and compatible conversion/runtime support. An unsupported image
 request fails clearly before inference and is never silently reduced to text.
 
-Gemma 3n CPU or CUDA bundles with a verified vision manifest and its referenced
-encoder files also accept image paths. To create one, select the original GGUF and its
-matching `gemma3nv` projector GGUF in the converter's Gemma 3n profile. A
-selected image occupies 256 tokens in the verified 768-pixel profile.
-Qwen2.5-VL CPU and CUDA bundles include their vision graph. A 224-pixel profile
-uses 64 image tokens and aspect-preserving padding. Qwen3.8 image bundles use
-the original BF16 vision tensors and a 512-pixel letterboxed profile. Image
-files are decoded with OpenCV; inference uses TVM. All generation examples validate
-`SupportsImages` before submitting an optional picture. Neither dense Qwen2.5
-nor Gemma 2 gains vision merely by passing an image filename.
+The full Gemma 3n stock/Huihui, Gemma 4, Qwen2.5-VL and Qwen3.8 bundles
+include their matching vision components. The [full model guide](../../docs/FULL-LANGUAGE-MODELS.md)
+lists each context and native input type. Historical fixed-size image add-ons
+are separate profiles; do not apply their limits to all full bundles.
+
+All generation examples validate `SupportsImages` before submitting an optional
+picture. Neither dense Qwen2.5 nor Gemma 2 gains vision by receiving a filename.
+For ordered images, applicable native audio, video, PDF and live input, use
+the complete `TLanguageInput` API or [LanguageRun](../language-run/README.md).
+The short examples above retain their documented argument list.
 
 Gemma 2 remains experimental with the limitations documented in its bundle.
 These examples do not expand the numerical acceptance scope of that profile.

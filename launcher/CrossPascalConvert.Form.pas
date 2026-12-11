@@ -1,4 +1,4 @@
-﻿{ ************************************************************************** }
+{ ************************************************************************** }
 {                                                                            }
 { CrossPascalConvert.Form                                                    }
 {                                                                            }
@@ -279,7 +279,7 @@ begin
     FSourceLabel.Caption := 'Existing Gemma 3n text bundle'
   else if NeedsProjector(Profile) or IsHuihuiGemma(Profile) or (Profile = cpQwen35GGUFCPU) then
     FSourceLabel.Caption := 'Original GGUF checkpoint'
-  else if Profile in [cpGemma2, cpQwen2, cpQwenVL, cpQwen35BF16CUDA] then
+  else if Profile in [cpGemma2, cpQwen2, cpQwenVL, cpQwen35BF16CUDA, cpGemma4CPU] then
     FSourceLabel.Caption := 'Original Safetensors folder'
   else if Profile in [cpYoloDetection, cpYoloClassification] then
     FSourceLabel.Caption := 'Original YOLO checkpoint or ONNX file'
@@ -289,20 +289,35 @@ begin
     FSourceLabel.Caption := 'Original RT-DETR Safetensors or ONNX file'
   else
     FSourceLabel.Caption := 'Original ONNX file or source-pack folder';
-  if IsQwen35(Profile) then
+  if IsQwen35(Profile) or IsQwen25(Profile) then
     FProjectorLabel.Caption := 'Source identity JSON (repository, revision and license)'
+  else if IsGemma4(Profile) then
+    FProjectorLabel.Caption := 'Source identity JSON (optional)'
+  else if IsGemma3nGrowing(Profile) then
+    FProjectorLabel.Caption := 'Shared image and audio projector GGUF'
+  else if Profile = cpGemma3nVision then
+    FProjectorLabel.Caption := 'Image projector GGUF'
   else
     FProjectorLabel.Caption := 'Image projector (optional)';
-  FProjector.Enabled := NeedsProjector(Profile) or IsQwen35(Profile);
+  FProjector.Enabled := NeedsProjector(Profile) or IsQwen35(Profile) or IsQwen25(Profile) or
+    IsGemma4(Profile);
   FProjectorBrowse.Enabled := FProjector.Enabled;
   FArchitecture.Enabled := UsesCUDA(Selected);
-  FContext.Enabled := Profile in [cpGemma3nCPU, cpGemma3nCUDA, cpGemma2, cpQwen2,
-    cpQwen35GGUFCPU, cpQwen35BF16CUDA, cpHuihuiGemma3nCPU, cpHuihuiGemma3nCUDA];
-  FChunk.Enabled := Profile in [cpGemma3nCPU, cpGemma2, cpQwen2, cpHuihuiGemma3nCPU];
-  if (Profile in [cpGemma3nCPU, cpGemma3nCUDA]) or IsQwen35(Profile) or IsHuihuiGemma(Profile) then
-    FContext.Text := '4096'
+  FContext.Enabled := Profile in [cpGemma2, cpQwen2, cpQwen35GGUFCPU, cpQwen35BF16CUDA, cpQwenVL];
+  FChunk.Enabled := Profile in [cpGemma2, cpQwen2];
+  if IsQwen35(Profile) or IsQwen25(Profile) then
+    FContext.Text := '0'
   else if FContext.Enabled then
     FContext.Text := '2048';
+  if IsGemma4(Profile) or IsGemma3nGrowing(Profile) then
+  begin
+    FContext.Text := 'From source';
+    FChunk.Text := 'Automatic';
+  end
+  else if not FChunk.Enabled then
+    FChunk.Text := 'Automatic'
+  else if StrToIntDef(EditText(FChunk), 0) < 2 then
+    FChunk.Text := '16';
 end;
 
 procedure TConverterForm.BrowseSource(Sender: TObject);
@@ -331,7 +346,7 @@ begin
   begin
     if not SelectFolder('Select the OmDet ONNX source pack', Path) then Exit;
   end
-  else if Profile in [cpGemma2, cpQwen2, cpQwenVL, cpQwen35BF16CUDA] then
+  else if Profile in [cpGemma2, cpQwen2, cpQwenVL, cpQwen35BF16CUDA, cpGemma4CPU] then
   begin
     if not SelectFolder('Select the original Safetensors folder', Path) then Exit;
   end
@@ -356,9 +371,9 @@ var
   Path: string;
 begin
   Path := EditText(FProjector);
-  if IsQwen35(Selected) then
+  if IsQwen35(Selected) or IsQwen25(Selected) or IsGemma4(Selected) then
   begin
-    if SelectFile('Select the Qwen source identity', 'JSON source identity (*.json)|*.json', Path) then
+    if SelectFile('Select the source identity', 'JSON source identity (*.json)|*.json', Path) then
       FProjector.Text := UIString(Path);
     Exit;
   end;
@@ -420,20 +435,27 @@ begin
       FTimer.Enabled := True;
       Exit;
     end;
-    if IsQwen35(Command.Profile) then
-    begin
-      Command.Arguments[0] := '--launcher-inspect';
-      FProcess := StartConversion(Command, FLogFile);
-      FInspecting := True;
-      FDestination := '';
-      FLogSize := -1;
-      FBuild.Enabled := False;
-      FPreview.Enabled := False;
-      FOpenOutput.Enabled := False;
-      FReport.Text := UIString('Inspecting source architecture and tensor shapes...');
-      FTimer.Enabled := True;
-      Exit;
-    end;
+    if IsQwen35(Command.Profile) or IsQwen25(Command.Profile) or IsGemma4(Command.Profile) or
+      IsGemma3nGrowing(Command.Profile) then
+      begin
+        if IsGemma3nGrowing(Command.Profile) then
+          Command.Arguments[0] := '--launcher-inspect-growing'
+        else
+          Command.Arguments[0] := '--launcher-inspect';
+        FProcess := StartConversion(Command, FLogFile);
+        FInspecting := True;
+        FDestination := '';
+        FLogSize := -1;
+        FBuild.Enabled := False;
+        FPreview.Enabled := False;
+        FOpenOutput.Enabled := False;
+        if IsGemma3nGrowing(Command.Profile) or IsGemma4(Command.Profile) then
+          FReport.Text := UIString('Checking source files and the native conversion profile...')
+        else
+          FReport.Text := UIString('Inspecting source architecture and tensor shapes...');
+        FTimer.Enabled := True;
+        Exit;
+      end;
     FReport.Text := UIString(ProfileTitles[Command.Profile] + sLineBreak + sLineBreak +
       'Source  ' + Command.Source + sLineBreak + 'Output  ' + Command.Destination + sLineBreak +
       'Compiler  ' + ExtractFileName(Command.Executable));

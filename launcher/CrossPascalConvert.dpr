@@ -1,4 +1,4 @@
-﻿{ ************************************************************************** }
+{ ************************************************************************** }
 {                                                                            }
 { CrossPascalConvert                                                         }
 {                                                                            }
@@ -53,12 +53,13 @@ begin
   if (NativeParamStr(1) = '--build-yolo') or (NativeParamStr(1) = '--check-yolo') then
     Command := YoloCommand
   else begin
-    if (ParamStr(1) <> '--build') or (ParamCount <> 8) then
+    if (NativeParamStr(1) <> '--build') or (NativeParamCount <> 8) then
       raise Exception.Create('Usage: CrossPascalConvert --build profile source destination projector-or-- context prefill architecture-or--');
-    Projector := ParamStr(5);
+    Projector := NativeParamStr(5);
     if Projector = '-' then Projector := '';
-    Command := PrepareConversion(ExecutableFolder, ParamStr(3), Projector, ParamStr(4), ParamStr(8),
-      SelectedProfile(ParamStr(2)), StrToInt(ParamStr(6)), StrToInt(ParamStr(7)));
+    Command := PrepareConversion(ExecutableFolder, NativeParamStr(3), Projector, NativeParamStr(4),
+      NativeParamStr(8), SelectedProfile(NativeParamStr(2)), StrToInt(NativeParamStr(6)),
+      StrToInt(NativeParamStr(7)));
   end;
   Process := StartConversion(Command, Log);
   try
@@ -72,7 +73,7 @@ end;
 
 begin
   try
-    if ParamCount > 0 then
+    if NativeParamCount > 0 then
       BuildFromCommandLine
     else begin
       Application.Initialize;
@@ -83,7 +84,7 @@ begin
   except
     on E: Exception do
     begin
-      if ParamCount = 0 then
+      if NativeParamCount = 0 then
         MessageBoxW(0, PWideChar(UnicodeString(E.Message)), 'CrossPascal Converter', MB_OK or MB_ICONERROR);
       ExitCode := 2;
     end;

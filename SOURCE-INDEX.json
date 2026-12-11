@@ -1,12 +1,16 @@
 {
   "schema": "crosspascal-windows-source-index-v1",
-  "release_id": "early-access-025-r1",
+  "release_id": "early-access-026",
+  "candidate_id": "source023-ea026-namespace-20261211",
   "repository": "crosspascal",
+  "base_release_id": "early-access-025-r1",
+  "base_source_index_sha256": "ff6508e89e09c361595e36b019a2745b0215225a451a65eb2cffdf6a76afedc1",
+  "publication_status": "Unpublished EA026 preparation candidate; tag, release and public downloads have not been created.",
   "local_metadata": [
     {
-      "kind": "file_or_directory",
       "path": ".git",
-      "reason": "Git metadata"
+      "kind": "file_or_directory",
+      "reason": "Local Git administration; excluded from the distributed source payload."
     }
   ],
   "members": [
@@ -17,8 +21,13 @@
     },
     {
       "path": "docs/CAPABILITIES.md",
-      "bytes": 5905,
-      "sha256": "abce3e0458c102630176ed1e94c2c7dcc500b44ea1b11357b607830f35afbcbd"
+      "bytes": 5824,
+      "sha256": "9a689728b277de06bdf0b880786164b013c017db6d33a39ce416b90dcf05909a"
+    },
+    {
+      "path": "docs/FULL-LANGUAGE-MODELS.md",
+      "bytes": 19601,
+      "sha256": "aa7b9930522dc96e4a30ce4feafcaff47eafd13a551f82390d956c23fcecabbb"
     },
     {
       "path": "docs/LICENSE-SCOPE.md",
@@ -27,13 +36,13 @@
     },
     {
       "path": "docs/MODEL-MODALITIES.md",
-      "bytes": 3605,
-      "sha256": "34d435645f7f2f994d33a7b8a70b60de4d85e0ce13dd29b8453894fbd484312e"
+      "bytes": 3413,
+      "sha256": "023f805004748d0b0482175e3ece0e1a2c7a463334d6c912e65ebd4d872cc630"
     },
     {
       "path": "docs/MODEL-PROFILES.md",
-      "bytes": 2837,
-      "sha256": "a0727ab6bb22306d2ec4b94446236598c868cbca9cf3c036a57145e8208f9c21"
+      "bytes": 2940,
+      "sha256": "ac57aac8c259c9883436c3efb3c9331b362beef1c360a761d2e01ef64f1eb464"
     },
     {
       "path": "docs/PREPARE-EXAMPLES.md",
@@ -46,9 +55,14 @@
       "sha256": "1afce3119a310fe0fd61dd02929a93d073a7349a183ab48729b625fdb40ee4b3"
     },
     {
+      "path": "docs/RELEASE-VALIDATION.md",
+      "bytes": 4629,
+      "sha256": "6a292dc156a91a3875ac41a6a5d9a66d6f677803be9d4d66cba06848f486dc86"
+    },
+    {
       "path": "docs/ROADMAP.md",
-      "bytes": 2297,
-      "sha256": "5efcfc507ff4cc7c2aacad30fc831b010f8c8b2f6718102e66c479e617d91777"
+      "bytes": 2583,
+      "sha256": "62c982ccfeabfae98922097c0910a21c5cbd24610bbea60ad609c67c160eb124"
     },
     {
       "path": "docs/VISION-DOWNLOADS.md",
@@ -147,8 +161,8 @@
     },
     {
       "path": "examples/gemma-chat/GemmaChat.lpi",
-      "bytes": 2023,
-      "sha256": "0c5e9e3cc777f6eba010878e5658ed1b6edde8831737b4aff05eabd717090945"
+      "bytes": 2039,
+      "sha256": "04d862bdf07e5ae479db5f2424193f30273d25600d3774551914c830b89d7e15"
     },
     {
       "path": "examples/gemma-chat/GemmaChat.Main.pas",
@@ -162,8 +176,8 @@
     },
     {
       "path": "examples/gemma-chat/README.md",
-      "bytes": 6992,
-      "sha256": "92401890d955cc01d50feeda19011b690ef1130218e9e904e043af5a38758d0c"
+      "bytes": 1239,
+      "sha256": "b3ad5614bdfd5ee285dfceb172521fafd51c372d839a4c4f1fc4674e5538dddc"
     },
     {
       "path": "examples/language-models/ExampleSupport.pas",
@@ -182,8 +196,8 @@
     },
     {
       "path": "examples/language-models/GenerateText.lpi",
-      "bytes": 1902,
-      "sha256": "584f91edad00b2bdb6fe271cdb601922ab0f7a0d7505c3a87dd9bb3f062bfc91"
+      "bytes": 1918,
+      "sha256": "08fb8f53dc27af93a6e70f59a66f58cbe7add00105f83d94660a802f0130e042"
     },
     {
       "path": "examples/language-models/GenerationSettings.dpr",
@@ -197,8 +211,8 @@
     },
     {
       "path": "examples/language-models/GenerationSettings.lpi",
-      "bytes": 1926,
-      "sha256": "fc6ac7aac7460725944e4d0f82ed8a5615cb6bcf64f8b6c8186137117bfd809e"
+      "bytes": 1942,
+      "sha256": "0554b039489d43bdb5fec7716e2ac83c197db8548f2f7017049b1c4173337f63"
     },
     {
       "path": "examples/language-models/ImagePrompt.dpr",
@@ -212,8 +226,8 @@
     },
     {
       "path": "examples/language-models/ImagePrompt.lpi",
-      "bytes": 1898,
-      "sha256": "40fff6e257e00480c760c4dae6557af5958ed5cb192a56ef4bd5c8895aaa7c3b"
+      "bytes": 1914,
+      "sha256": "726d7156c6679920809a57d5cfe42ca6802d523ef5fb5a7f71621c9d51b4e4de"
     },
     {
       "path": "examples/language-models/LoadUnload.dpr",
@@ -227,8 +241,8 @@
     },
     {
       "path": "examples/language-models/LoadUnload.lpi",
-      "bytes": 1894,
-      "sha256": "faca6a89cff1f62f7ae334034d833afab2fe7c88bc52c91f447c63676ba6108e"
+      "bytes": 1910,
+      "sha256": "a35b0f45caacd3014f569d88bed6abc9f6ee7a8bac5debc230829e6f8d2416bc"
     },
     {
       "path": "examples/language-models/Prepare-GenerateText.cmd",
@@ -267,8 +281,8 @@
     },
     {
       "path": "examples/language-models/README.md",
-      "bytes": 6712,
-      "sha256": "476d4ceff7a58385f241416625cbfacd757143ce1367f497e6ee3485911badd3"
+      "bytes": 6654,
+      "sha256": "fa0e436462ebb2fa0bc25e09ccabed8e317e822dc6869c717c75121e995eaf1d"
     },
     {
       "path": "examples/language-models/RepeatedRequests.dpr",
@@ -282,8 +296,8 @@
     },
     {
       "path": "examples/language-models/RepeatedRequests.lpi",
-      "bytes": 1918,
-      "sha256": "e2cbfb39297dcc1eef22ddc0f535d71961e0f07e07c2f43bcf3cbf1193141f5b"
+      "bytes": 1934,
+      "sha256": "c738a362266aa481c91401cbffbd0130cf43e237ca5574ca41d52bc9406f76fa"
     },
     {
       "path": "examples/language-models/StreamAndStop.dpr",
@@ -297,13 +311,43 @@
     },
     {
       "path": "examples/language-models/StreamAndStop.lpi",
-      "bytes": 1906,
-      "sha256": "454f631e638302b26de11f5441efffc3d76222d7d15b247b862036fff1985137"
+      "bytes": 1922,
+      "sha256": "0b602afebc8316c5958ae6e2eb5057ef2338ecc0da1fab72ffe8bc202229334a"
+    },
+    {
+      "path": "examples/language-run/LanguageRun.CaptureControl.pas",
+      "bytes": 3218,
+      "sha256": "c796e27280d5da22d5f42ccfe87899570968e62f569397f3e2892e8f33a16bed"
+    },
+    {
+      "path": "examples/language-run/LanguageRun.dpr",
+      "bytes": 110524,
+      "sha256": "60b91e0c6a75f0838f6a9c2e38de8e5e41648c8d0c13ad35ac3cb4758c66f8c4"
+    },
+    {
+      "path": "examples/language-run/LanguageRun.dproj",
+      "bytes": 4073,
+      "sha256": "e42eab1da0d4e4b7ab3c619d88ffed1ff6d4f3ff858ac00f56b094889a0f3e33"
+    },
+    {
+      "path": "examples/language-run/LanguageRun.lpi",
+      "bytes": 1747,
+      "sha256": "65733c726b9b39f6be6e422b66aa8d17655c1d8b7a170522ce1393e56f699aab"
+    },
+    {
+      "path": "examples/language-run/README.md",
+      "bytes": 11318,
+      "sha256": "3467c3f2dd1e661f47c239436dc462bf74697f82b8b8d19ecf43ceb8d15ad7ed"
     },
     {
       "path": "examples/language-shared/LanguageChat.Form.pas",
-      "bytes": 26458,
-      "sha256": "54c620a58410ee888273bc00b587ef9dc5647537e04186725c8934f5fc5e37a8"
+      "bytes": 77496,
+      "sha256": "e527fcee80b23ab303ce5ff137e591b5b0f5aee1b0a2e5108a6f3f5cb0833adb"
+    },
+    {
+      "path": "examples/language-shared/README.md",
+      "bytes": 3667,
+      "sha256": "e7385c1da4823084ef2b2f696a1b87e1f3102af50d1782e267be4a7835879367"
     },
     {
       "path": "examples/marker-lite/MarkerLite.dpr",
@@ -317,8 +361,8 @@
     },
     {
       "path": "examples/marker-lite/MarkerLite.lpi",
-      "bytes": 1547,
-      "sha256": "571edfe22d13fcecd820f5384bf2ead39717de2fb85737bd6409dfb862adcc78"
+      "bytes": 1631,
+      "sha256": "0129f1d5e90d1584ae0079c4c36ed0e7890e7a64262edbe67d06cd317a08174c"
     },
     {
       "path": "examples/marker-lite/MarkerLiteForm.pas",
@@ -397,8 +441,8 @@
     },
     {
       "path": "examples/paddle-ocr/PaddleOcr.lpi",
-      "bytes": 1939,
-      "sha256": "6520d77346308ef66ff5b9f92c9dc230862c2371372021073155d1c202f8c63b"
+      "bytes": 2023,
+      "sha256": "0094344c957eca110f9d8e67bb88d48a831a74f6844300365ab4c106d315228d"
     },
     {
       "path": "examples/paddle-ocr/PaddleOcr.Main.pas",
@@ -437,8 +481,8 @@
     },
     {
       "path": "examples/qwen-chat/QwenChat.lpi",
-      "bytes": 2020,
-      "sha256": "d206b226480b8bd4fa198d65ec60c5ee5f2b9ba75a3e2cd584391930d9b0d72f"
+      "bytes": 2036,
+      "sha256": "5674a4a1ff06a273852539cccd4653e57a40ee1024086e9ab84a7a9f741d06df"
     },
     {
       "path": "examples/qwen-chat/QwenChat.Main.pas",
@@ -447,8 +491,8 @@
     },
     {
       "path": "examples/qwen-chat/README.md",
-      "bytes": 6985,
-      "sha256": "bb38e820860f12eb0f698396b1267a38c8ab1be3536715fbac66cd9eba6d9140"
+      "bytes": 1236,
+      "sha256": "cbb2d9302fa2780208f7684096b8b6c53baab9cfb5c1ba170027f13453d2edab"
     },
     {
       "path": "examples/vision-models/models.json",
@@ -477,8 +521,8 @@
     },
     {
       "path": "examples/vision-models/VisionModels.lpi",
-      "bytes": 1933,
-      "sha256": "4e52a7904ff28cae549ee17fc96bb228b74764cb2b5ba6f5d8d3581a84fe9d3e"
+      "bytes": 2017,
+      "sha256": "c960b4d7543d34c5c93b473ea84bd09fe504fa764b66167e8554292b63006f02"
     },
     {
       "path": "examples/vision-models/VisionModels.Main.pas",
@@ -547,8 +591,8 @@
     },
     {
       "path": "launcher/CrossPascalConvert.dpr",
-      "bytes": 3382,
-      "sha256": "a96be5a54ea19ea22970158afd86f86c8c293725eab2829ad26db8a418cec736"
+      "bytes": 3451,
+      "sha256": "85be98f56b412f6b078e69d7cc6bb5cd8ca5c5a479f08b1d69c2e2c11608f19d"
     },
     {
       "path": "launcher/CrossPascalConvert.dproj",
@@ -557,8 +601,8 @@
     },
     {
       "path": "launcher/CrossPascalConvert.Form.pas",
-      "bytes": 18084,
-      "sha256": "aee5382f6089647f3c194dafaed7d30515bd9984fb3c81af115bcc74ddb6d525"
+      "bytes": 18575,
+      "sha256": "c836981a5927ba75218d0e8d473243d2871f31a8fecc215fa27452210d2c8d23"
     },
     {
       "path": "launcher/CrossPascalConvert.lpi",
@@ -567,8 +611,8 @@
     },
     {
       "path": "launcher/CrossPascalConvert.Native.pas",
-      "bytes": 24676,
-      "sha256": "04af129bedad3f99f8a3e55bbccea5f78db6a874910df9019f1dcb946a3a9f2a"
+      "bytes": 26685,
+      "sha256": "6007f548389669329ef5963e0b4c10988d9f7304deb2adbe40d3341caf684439"
     },
     {
       "path": "launcher/CrossPascalConvert.Yolo.pas",
@@ -587,8 +631,8 @@
     },
     {
       "path": "prepare/bootstrap.ps1",
-      "bytes": 46281,
-      "sha256": "d16e61dd0404b0eab8ebc51e400ac3c5d3305d2e7d0e4606544ccc03b939175a"
+      "bytes": 50361,
+      "sha256": "28dcabde5a0ae4bbb0617aab05335bc3a7bdb769363d15cfc938fc72562f4453"
     },
     {
       "path": "prepare/ExampleDefaults.pas",
@@ -597,18 +641,13 @@
     },
     {
       "path": "prepare/prepare-bootstrap.json",
-      "bytes": 139,
-      "sha256": "a25c26c6315f8b08ebf3bd4afef632006592a5984ee4854ff23070cb92e96b40"
+      "bytes": 130,
+      "sha256": "f31c8dc2a9f039a5945746ad060f646a37eb3a36f362cc3a95539920e8326cdf"
     },
     {
       "path": "prepare/sdk/README.md",
-      "bytes": 4509,
-      "sha256": "915f6165bb3a75bfb0ce489b93657e490e24012ae79c10dbfded7751cf965fce"
-    },
-    {
-      "path": "prepare/vision-downloads.json",
-      "bytes": 18529,
-      "sha256": "3226e48751682038b50e03dcdfd49ad417fb6c8e86888bd0103d5d1b0e70c8d0"
+      "bytes": 5379,
+      "sha256": "8bc164247db36728e279096d46c1518ab0afce6372ff8df70d698cde0b313505"
     },
     {
       "path": "prepare/vision/resnet50/prepare-bootstrap.json",
@@ -691,26 +730,6 @@
       "sha256": "5124b59a62f70b18e3b39aaab32fbd3c520153c64c4e47a9141cc8051a3348f8"
     },
     {
-      "path": "prepare/vision/yolo11n-cls/prepare-bootstrap.json",
-      "bytes": 151,
-      "sha256": "b96a2088b58e532fe0d8894c1c1eed21b1bda6f58e3f82508bd8d846fabb223d"
-    },
-    {
-      "path": "prepare/vision/yolo11n-cls/Prepare-CPU.cmd",
-      "bytes": 372,
-      "sha256": "615cc6be7e9aabe3815cedce2e3b075d20cc939bae77094a07fd54b98da382ef"
-    },
-    {
-      "path": "prepare/vision/yolo11n-cls/Prepare-GPU.cmd",
-      "bytes": 373,
-      "sha256": "21897a34ae50952137bb199990b06447e9fd9465f4b0129c0941341378927368"
-    },
-    {
-      "path": "prepare/vision/yolo11n-cls/Prepare.cmd",
-      "bytes": 373,
-      "sha256": "e10363a7ee2d17ff68a1fcf9438bf34444a22b969d6acb3b34b4011a833a9212"
-    },
-    {
       "path": "prepare/vision/yolo11n/prepare-bootstrap.json",
       "bytes": 147,
       "sha256": "5dc7099a0b4ed7ebee6f0882f039274c78ca3d46eb3cdff4ff4885d939e594f9"
@@ -731,9 +750,34 @@
       "sha256": "e10363a7ee2d17ff68a1fcf9438bf34444a22b969d6acb3b34b4011a833a9212"
     },
     {
+      "path": "prepare/vision/yolo11n-cls/prepare-bootstrap.json",
+      "bytes": 151,
+      "sha256": "b96a2088b58e532fe0d8894c1c1eed21b1bda6f58e3f82508bd8d846fabb223d"
+    },
+    {
+      "path": "prepare/vision/yolo11n-cls/Prepare-CPU.cmd",
+      "bytes": 372,
+      "sha256": "615cc6be7e9aabe3815cedce2e3b075d20cc939bae77094a07fd54b98da382ef"
+    },
+    {
+      "path": "prepare/vision/yolo11n-cls/Prepare-GPU.cmd",
+      "bytes": 373,
+      "sha256": "21897a34ae50952137bb199990b06447e9fd9465f4b0129c0941341378927368"
+    },
+    {
+      "path": "prepare/vision/yolo11n-cls/Prepare.cmd",
+      "bytes": 373,
+      "sha256": "e10363a7ee2d17ff68a1fcf9438bf34444a22b969d6acb3b34b4011a833a9212"
+    },
+    {
+      "path": "prepare/vision-downloads.json",
+      "bytes": 18529,
+      "sha256": "3226e48751682038b50e03dcdfd49ad417fb6c8e86888bd0103d5d1b0e70c8d0"
+    },
+    {
       "path": "README.md",
-      "bytes": 5313,
-      "sha256": "09619ab61bbdaf797418e1519d075a5f09277052a73348b3975acb15a168694a"
+      "bytes": 5375,
+      "sha256": "5cc6df156fbee5454aa12e6416c640b45a1a6960813f53af5d4e4f334250af5e"
     },
     {
       "path": "rtl-algorithms/LICENSE",
@@ -860,7 +904,5 @@
       "bytes": 2859,
       "sha256": "19ee39908eea00c1f9386955f00de7491746e88d05d500adbb6cdbfc1923a584"
     }
-  ],
-  "documentation_revision": "ea025-r1-20261127",
-  "source_revision": "early-access-025-r1"
+  ]
 }
