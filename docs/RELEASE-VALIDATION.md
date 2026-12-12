@@ -1,7 +1,6 @@
 # Release validation
 
-This document describes the current TVM release candidate. Complete release
-qualification and publication are still in progress.
+This document describes the checks recorded for the EA026 TVM bundles.
 
 ## Model input checks
 
@@ -74,15 +73,22 @@ containing a filename or a command does not itself read a file or control
 the computer. This release candidate does not include the separate
 non-TVM CrossPascal Engine or claim an accepted autonomous agent system.
 
-## Remaining release checks
+## IDE and chat examples
 
-Real external-project operation in Lazarus and Delphi and the current
-chat GUI remain separate checks from successful command-line builds.
+An external project was built and run in both Lazarus and Delphi. Both
+projects produced the expected CPU results using the selected runtime
+libraries.
+
+A GemmaChat check used the Gemma 4 CUDA bundle with an image and an audio
+file. The chat window loaded the model, generated an answer through its
+natural end, saved the result, and unloaded the model. The saved result
+retains the completion reason and source references.
+
+## Other packages
+
 The existing computer-vision models and the default YOLO Pose route are
-unchanged. Their prior acceptance is retained after exact dependency
-comparison; no fresh Pose run is claimed. Component source and
-notice closure, final package manifests and the final release audit must
-be completed before this candidate is presented as the accepted release.
+unchanged. Their prior acceptance is retained after comparing the relevant
+dependencies.
 
 PaddleOCR-VL and GLM-OCR are separate unfinished work. Their earlier
 limited demonstrations are not two additional ready model packages.

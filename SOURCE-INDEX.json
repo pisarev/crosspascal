@@ -1,7 +1,7 @@
 {
   "schema": "crosspascal-windows-source-index-v1",
   "release_id": "early-access-026",
-  "candidate_id": "source023-ea026-namespace-20261211",
+  "candidate_id": "source025-ea026-validation-20261212",
   "repository": "crosspascal",
   "base_release_id": "early-access-025-r1",
   "base_source_index_sha256": "ff6508e89e09c361595e36b019a2745b0215225a451a65eb2cffdf6a76afedc1",
@@ -56,8 +56,8 @@
     },
     {
       "path": "docs/RELEASE-VALIDATION.md",
-      "bytes": 4629,
-      "sha256": "6a292dc156a91a3875ac41a6a5d9a66d6f677803be9d4d66cba06848f486dc86"
+      "bytes": 4684,
+      "sha256": "536e982016bc57d953aa16a17543aab6c9791e3ddf5c456f091bc22b869ea452"
     },
     {
       "path": "docs/ROADMAP.md",
