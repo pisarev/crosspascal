@@ -1,7 +1,7 @@
 {
   "schema": "crosspascal-windows-source-index-v1",
   "release_id": "early-access-026",
-  "candidate_id": "source025-ea026-validation-20261212",
+  "candidate_id": "source026-ea026-component-terms-20261213",
   "repository": "crosspascal",
   "base_release_id": "early-access-025-r1",
   "base_source_index_sha256": "ff6508e89e09c361595e36b019a2745b0215225a451a65eb2cffdf6a76afedc1",
@@ -26,8 +26,8 @@
     },
     {
       "path": "docs/FULL-LANGUAGE-MODELS.md",
-      "bytes": 19601,
-      "sha256": "aa7b9930522dc96e4a30ce4feafcaff47eafd13a551f82390d956c23fcecabbb"
+      "bytes": 20249,
+      "sha256": "47ec871663ea3b641496230b195dcfa3b5372eeee291e922eb6533370d91f07d"
     },
     {
       "path": "docs/LICENSE-SCOPE.md",
@@ -631,8 +631,8 @@
     },
     {
       "path": "prepare/bootstrap.ps1",
-      "bytes": 50361,
-      "sha256": "28dcabde5a0ae4bbb0617aab05335bc3a7bdb769363d15cfc938fc72562f4453"
+      "bytes": 54717,
+      "sha256": "16d23585f4f9454a440a5dcda49bad85a5710ce0967154f8f5f409db1d03950f"
     },
     {
       "path": "prepare/ExampleDefaults.pas",

@@ -6,6 +6,7 @@ param(
     [string]$Cache = '',
     [ValidateSet('Auto', 'CPU', 'CUDA')][string]$Device = 'Auto',
     [switch]$All,
+    [switch]$AcceptComponentTerms,
     [string]$BootstrapConfig = (Join-Path $PSScriptRoot 'prepare-bootstrap.json')
 )
 
@@ -891,6 +892,72 @@ function Install-Example($Plan, $Document) {
       device = $Plan.device; cuda_arch = $Plan.arch}
 }
 
+function Confirm-PrepareComponentTerms {
+    param(
+        [switch]$Accept,
+        [switch]$UsesCuda,
+        [object]$PreviousAcceptance
+    )
+    $schema = 'crosspascal.component-terms.v1'
+    $version = 'ea026-1'
+    $termsUrl = 'https://github.com/pisarev/crosspascal-tvm/blob/early-access-026/licenses/BINARY-COMPONENT-TERMS.md'
+    if ($null -ne $PreviousAcceptance) {
+        $previous = [pscustomobject]$PreviousAcceptance
+        $properties = $previous.PSObject.Properties
+        $acceptedAt = [DateTime]::MinValue
+        if ($properties['schema'] -and $properties['version'] -and
+            $properties['accepted'] -and $properties['includes_cuda'] -and
+            $properties['method'] -and $properties['accepted_at_utc'] -and
+            $properties['terms_url'] -and
+            $previous.schema -is [string] -and $previous.schema -ceq $schema -and
+            $previous.version -is [string] -and $previous.version -ceq $version -and
+            $previous.accepted -is [bool] -and $previous.accepted -and
+            $previous.includes_cuda -is [bool] -and
+            (-not $UsesCuda -or $previous.includes_cuda) -and
+            $previous.method -is [string] -and
+            $previous.method -cin @('interactive', 'explicit_switch') -and
+            $previous.terms_url -is [string] -and $previous.terms_url -ceq $termsUrl -and
+            $previous.accepted_at_utc -is [string] -and
+            [DateTime]::TryParseExact($previous.accepted_at_utc, 'o',
+                [Globalization.CultureInfo]::InvariantCulture,
+                [Globalization.DateTimeStyles]::RoundtripKind, [ref]$acceptedAt) -and
+            $acceptedAt.Kind -eq [DateTimeKind]::Utc) {
+            return $previous
+        }
+    }
+    Write-Host ''
+    Write-Host 'This installation includes Microsoft runtime code under its separate terms.'
+    Write-Host 'Read the component terms and the linked supplier agreements before continuing:'
+    Write-Host $termsUrl
+    Write-Host 'Microsoft code retains its supplier terms and required protections.'
+    Write-Host 'Redistributors must require the applicable protective terms from their recipients.'
+    if ($UsesCuda) {
+        Write-Host 'The selected CUDA components also retain the NVIDIA CUDA agreement.'
+        Write-Host 'Use NVIDIA portions through the application on NVIDIA GPUs; preserve their terms.'
+    }
+    Write-Host 'These conditions do not change the licence of CrossPascal source or independent model material.'
+    $method = 'explicit_switch'
+    if (-not $Accept) {
+        if ([Console]::IsInputRedirected) {
+            throw 'Component terms were not accepted. Read them, then use -AcceptComponentTerms to accept them for this installation.'
+        }
+        $answer = Read-Host 'Type YES to agree to the applicable component terms, or press Enter to cancel'
+        if ($answer -cne 'YES') {
+            throw 'Component terms were not accepted. No package installation was started.'
+        }
+        $method = 'interactive'
+    }
+    [pscustomobject]@{
+        schema = $schema
+        version = $version
+        accepted = $true
+        includes_cuda = [bool]$UsesCuda
+        terms_url = $termsUrl
+        method = $method
+        accepted_at_utc = [DateTime]::UtcNow.ToString('o')
+    }
+}
+
 try {
     $bootstrap = Get-Content -LiteralPath $BootstrapConfig -Raw -Encoding UTF8 | ConvertFrom-Json
     if (-not $Release) { $Release = $bootstrap.release }
@@ -975,6 +1042,20 @@ try {
             }
         }
     }
+    $previousTerms = $null
+    $previousResultPath = Join-Path $InstallRoot 'prepare-result.json'
+    if (Test-Path -LiteralPath $previousResultPath -PathType Leaf) {
+        $previousResultFile = Get-Item -LiteralPath $previousResultPath -Force
+        if ($previousResultFile.Length -le 2097152 -and
+            -not ($previousResultFile.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+            try {
+                $previousResult = Get-Content -LiteralPath $previousResultPath -Raw -Encoding UTF8 | ConvertFrom-Json
+                if ($previousResult.PSObject.Properties['component_terms']) { $previousTerms = $previousResult.component_terms }
+            } catch { $previousTerms = $null }
+        }
+    }
+    $usesCuda = @($plans | Where-Object { $_.device -ceq 'CUDA' }).Count -gt 0
+    $componentTerms = Confirm-PrepareComponentTerms -Accept:$AcceptComponentTerms -UsesCuda:$usesCuda -PreviousAcceptance $previousTerms
     $lock = [IO.File]::Open((Join-Path $Cache '.prepare.lock'), [IO.FileMode]::OpenOrCreate,
         [IO.FileAccess]::ReadWrite, [IO.FileShare]::ReadWrite)
     try {
@@ -996,7 +1077,7 @@ try {
                 }
             }
         }
-        Write-PrepareJson (Join-Path $InstallRoot 'prepare-result.json') @{release = $Release; examples = $results}
+        Write-PrepareJson (Join-Path $InstallRoot 'prepare-result.json') @{release = $Release; examples = $results; component_terms = $componentTerms}
     } finally { $lock.Dispose() }
     if ($results.Count -eq 1 -and $env:CROSSPASCAL_PREPARE_NO_OPEN -ne '1') {
         try { Invoke-Item -LiteralPath (Split-Path -Parent $results[0].project) }

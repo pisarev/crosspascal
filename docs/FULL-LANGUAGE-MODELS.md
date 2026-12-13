@@ -60,6 +60,15 @@ Explicit limits selected in the application configuration still apply.
 
 ## Run an example
 
+The EA026 Prepare scripts display the [binary component terms](https://github.com/pisarev/crosspascal-tvm/blob/early-access-026/licenses/BINARY-COMPONENT-TERMS.md)
+before installing packages. Read the applicable supplier agreements, then type
+**YES** to continue, or press Enter to cancel. For an unattended installation,
+pass **-AcceptComponentTerms** to **Prepare.cmd** only after reading and agreeing
+to those terms. Prepare records the accepted version and scope in
+**prepare-result.json**; a CPU acceptance does not cover a later CUDA selection.
+The NVIDIA conditions apply to the selected NVIDIA components, not to an
+independent CPU model.
+
 1. Use the supplied preparation guide and select the intended package and
    backend. Keep the matching SDK and model package together.
 2. Open the corresponding Delphi or Lazarus project, or run its prepared
